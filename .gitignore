@@ -1,0 +1,29 @@
+### AL ###
+#Template for AL projects for Dynamics 365 Business Central
+#launch.json folder
+.vscode/
+#Cache folder
+.alcache/
+#Symbols folder
+.alpackages/
+#Snapshots folder
+.snapshots/
+#Testing Output folder
+.output/
+#Extension App-file
+*.app
+#Rapid Application Development File
+rad.json
+#Translation Base-file
+*.g.xlf
+#License-files
+*.bclicense
+*.flf
+#Test results file
+<<<<<<< HEAD
+TestResults.xml
+
+=======
+TestResults.xml
+>>>>>>> 8be7460a1137d793232fcfbdfc44eb16f2eae2da
+.env
