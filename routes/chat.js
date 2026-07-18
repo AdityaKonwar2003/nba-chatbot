@@ -1,7 +1,8 @@
+
 const { resolvePlayer } = require("../services/playerResolverService");
 const express = require("express");
 const router = express.Router();
-
+const { predictPlayer } = require("../services/predictionService");
 const openai = require("../services/openai");
 
 const { detectIntent } = require("../services/intentService");
@@ -181,17 +182,23 @@ data = comparePlayers(
         // PREDICTION (Coming Soon)
         // =====================================
 
-        else if (route.intent === "PREDICTION") {
+        else if (route.intent === "PREDICT") {
 
-            data = {
-                message:
-                    "Prediction model is currently under development. This feature will be available soon."
-            };
+    const playerName = route.player || message;
 
-            instruction =
-                "Politely explain that prediction functionality is coming soon.";
+    const result = predictPlayer(playerName);
 
-        }
+    if (result.found) {
+
+        reply = result.prediction;
+
+    } else {
+
+        reply = result.message;
+
+    }
+
+}
 
         // =====================================
         // PLAYER NOT FOUND

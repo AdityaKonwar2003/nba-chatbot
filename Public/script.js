@@ -1,87 +1,366 @@
+// ======================================================
+// ORION NBA AI ASSISTANT
+// Premium Frontend
+// Part 1
+// ======================================================
+
 const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const sendBtn = document.getElementById("sendBtn");
 
-// ========================================
+let waitingForReply = false;
+
+
+// ======================================================
+// Current Time
+// ======================================================
+
+function getCurrentTime() {
+
+    const now = new Date();
+
+    return now.toLocaleTimeString([], {
+
+        hour: "2-digit",
+
+        minute: "2-digit"
+
+    });
+
+}
+
+
+// ======================================================
+// Auto Scroll
+// ======================================================
+
+function scrollToBottom() {
+
+    chat.scrollTo({
+
+        top: chat.scrollHeight,
+
+        behavior: "smooth"
+
+    });
+
+}
+
+
+// ======================================================
 // Welcome Message
-// ========================================
+// ======================================================
+function showWelcomeMessage() {
 
-const welcomeDiv = document.createElement("div");
+    const div = document.createElement("div");
 
-welcomeDiv.className = "bot";
+    div.className = "bot";
 
-welcomeDiv.innerHTML = `
-<strong>Orion:</strong><br><br>
+    div.innerHTML = `
 
-👋 Hello! I am <b>Orion</b>, your NBA AI Assistant.<br><br>
+<div class="welcome-box">
 
-I can help you with:
+<div class="welcome-header">
 
-<ul>
-    <li>🏀 NBA Players</li>
-    <li>👥 NBA Teams</li>
-    <li>📊 Player Statistics</li>
-    <li>🏆 Awards & Achievements</li>
-    <li>⚔️ Player Comparisons</li>
-    <li>📅 NBA Seasons & Records</li>
-</ul>
+<div class="orion-avatar">
 
-<b>Which NBA player or team would you like to know about today?</b>
+🤖
+
+</div>
+
+<div>
+
+<h2>
+
+Welcome to Orion
+
+</h2>
+
+<p>
+
+Your intelligent NBA assistant
+
+</p>
+
+</div>
+
+</div>
+
+<div class="welcome-text">
+
+Choose one of the suggestions below or ask your own NBA question.
+
+</div>
+
+<div class="suggestions">
+
+<button class="suggestion-btn">
+
+🏀 Compare Curry vs LeBron
+
+</button>
+
+<button class="suggestion-btn">
+
+📊 Stephen Curry Stats
+
+</button>
+
+<button class="suggestion-btn">
+
+🏆 NBA MVP Leaders
+
+</button>
+
+<button class="suggestion-btn">
+
+👥 Tell me about the Lakers
+
+</button>
+
+</div>
+
+</div>
+
 `;
 
-chat.appendChild(welcomeDiv);
+    chat.appendChild(div);
 
-chat.scrollTop = chat.scrollHeight;
+    scrollToBottom();
 
 
-// ========================================
+
+
+    // ==========================
+    // Suggestion Buttons
+    // ==========================
+
+    document.querySelectorAll(".suggestion-btn")
+
+    .forEach(button=>{
+
+        button.addEventListener("click",()=>{
+
+            input.value=button.innerText;
+
+            sendMessage();
+
+        });
+
+    });
+
+}
+
+showWelcomeMessage();
+
+// ======================================================
+// User Message
+// ======================================================
+
+function addUserMessage(message) {
+
+    const div = document.createElement("div");
+
+    div.className = "user";
+
+    div.innerHTML = `
+
+<div style="
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:10px;
+">
+
+<div>
+
+👤 <b>You</b>
+
+</div>
+
+<div style="
+font-size:12px;
+opacity:.75;
+">
+
+${getCurrentTime()}
+
+</div>
+
+</div>
+
+${message}
+
+`;
+
+    chat.appendChild(div);
+
+    scrollToBottom();
+
+}
+
+
+// ======================================================
+// Orion Message
+// ======================================================
+
+function addBotMessage(reply) {
+
+    const div = document.createElement("div");
+
+    div.className = "bot";
+
+    div.innerHTML = `
+
+<div style="
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:12px;
+">
+
+<div>
+
+🤖 <b>Orion AI</b>
+
+</div>
+
+<div style="
+font-size:12px;
+opacity:.75;
+">
+
+${getCurrentTime()}
+
+</div>
+
+</div>
+
+${marked.parse(reply)}
+
+`;
+
+    chat.appendChild(div);
+
+    scrollToBottom();
+
+}
+
+
+// ======================================================
+// Typing Indicator
+// ======================================================
+
+function showTyping() {
+
+    const div = document.createElement("div");
+
+    div.className = "bot";
+
+    div.id = "typing";
+
+    div.innerHTML = `
+
+<div style="
+display:flex;
+justify-content:space-between;
+align-items:center;
+">
+
+<div>
+
+🤖 <b>Orion AI</b>
+
+</div>
+
+<div style="
+font-size:12px;
+opacity:.75;
+">
+
+Thinking...
+
+</div>
+
+</div>
+
+<br>
+
+<span class="typing-dot"></span>
+
+<span class="typing-dot"></span>
+
+<span class="typing-dot"></span>
+
+`;
+
+    chat.appendChild(div);
+
+    scrollToBottom();
+
+}
+
+// ======================================================
+// Remove Typing Indicator
+// ======================================================
+
+function removeTyping() {
+
+    const typing = document.getElementById("typing");
+
+    if (typing) {
+
+        typing.remove();
+
+    }
+
+}
+
+
+// ======================================================
+// Enable / Disable Input
+// ======================================================
+
+function setLoading(isLoading) {
+
+    waitingForReply = isLoading;
+
+    input.disabled = isLoading;
+
+    sendBtn.disabled = isLoading;
+
+    if (isLoading) {
+
+        sendBtn.innerHTML = "⌛";
+
+    } else {
+
+        sendBtn.innerHTML = "➜";
+
+    }
+
+}
+
+
+// ======================================================
 // Send Message
-// ========================================
+// ======================================================
 
 async function sendMessage() {
 
-    const input = document.getElementById("message");
+    if (waitingForReply) return;
+
     const message = input.value.trim();
 
     if (!message) return;
 
-    // Disable input while waiting
-    input.disabled = true;
-
-    // -----------------------------
-    // User Message
-    // -----------------------------
-
-    const userDiv = document.createElement("div");
-
-    userDiv.className = "user";
-
-    userDiv.innerHTML = `
-        <strong>You:</strong> ${message}
-    `;
-
-    chat.appendChild(userDiv);
-
-    chat.scrollTop = chat.scrollHeight;
+    addUserMessage(message);
 
     input.value = "";
 
-    // -----------------------------
-    // Typing Indicator
-    // -----------------------------
+    setLoading(true);
 
-    const typingDiv = document.createElement("div");
-
-    typingDiv.className = "bot";
-
-    typingDiv.id = "typing";
-
-    typingDiv.innerHTML = `
-        <strong>Orion:</strong><br><br>
-        🏀 Orion is thinking...
-    `;
-
-    chat.appendChild(typingDiv);
-
-    chat.scrollTop = chat.scrollHeight;
+    showTyping();
 
     try {
 
@@ -90,61 +369,84 @@ async function sendMessage() {
             method: "POST",
 
             headers: {
+
                 "Content-Type": "application/json"
+
             },
 
             body: JSON.stringify({
+
                 message
+
             })
 
         });
 
+        if (!response.ok) {
+
+            throw new Error("Server Error");
+
+        }
+
         const data = await response.json();
 
-        // Remove typing message
-        typingDiv.remove();
+        removeTyping();
 
-        // -----------------------------
-        // Orion Reply
-        // -----------------------------
-
-        const botDiv = document.createElement("div");
-
-        botDiv.className = "bot";
-
-        botDiv.innerHTML = `
-            <strong>Orion:</strong><br><br>
-            ${marked.parse(data.reply)}
-        `;
-
-        chat.appendChild(botDiv);
-
-        chat.scrollTop = chat.scrollHeight;
+        addBotMessage(data.reply);
 
     }
 
     catch (error) {
 
-        if (typingDiv)
-            typingDiv.remove();
+        removeTyping();
 
-        const errorDiv = document.createElement("div");
+        const div = document.createElement("div");
 
-        errorDiv.className = "bot";
+        div.className = "bot";
 
-        errorDiv.innerHTML = `
-            <strong>Orion:</strong><br><br>
+        div.innerHTML = `
 
-            ❌ Unable to connect to the server.
+<div style="display:flex;justify-content:space-between;">
 
-            <br><br>
+<div>
 
-            Please make sure the backend server is running.
-        `;
+🤖 <b>Orion AI</b>
 
-        chat.appendChild(errorDiv);
+</div>
 
-        chat.scrollTop = chat.scrollHeight;
+<div style="font-size:12px;opacity:.7;">
+
+${getCurrentTime()}
+
+</div>
+
+</div>
+
+<br>
+
+❌ <b>Connection Failed</b>
+
+<br><br>
+
+Unable to contact the Orion server.
+
+Please make sure:
+
+<ul>
+
+<li>Server is running</li>
+
+<li>Internet connection is active</li>
+
+<li>Render deployment is online</li>
+
+</ul>
+
+`;
+
+        chat.appendChild(div);
+
+        scrollToBottom();
 
         console.error(error);
 
@@ -152,7 +454,7 @@ async function sendMessage() {
 
     finally {
 
-        input.disabled = false;
+        setLoading(false);
 
         input.focus();
 
@@ -161,13 +463,13 @@ async function sendMessage() {
 }
 
 
-// ========================================
-// Press Enter
-// ========================================
+// ======================================================
+// Enter Key
+// ======================================================
 
-document.getElementById("message").addEventListener("keypress", function (e) {
+input.addEventListener("keypress", function(e){
 
-    if (e.key === "Enter") {
+    if(e.key==="Enter"){
 
         e.preventDefault();
 
@@ -176,3 +478,53 @@ document.getElementById("message").addEventListener("keypress", function (e) {
     }
 
 });
+
+
+// ======================================================
+// Button Click
+// ======================================================
+
+sendBtn.addEventListener("click", sendMessage);
+
+
+// ======================================================
+// Auto Focus
+// ======================================================
+
+window.onload = () => {
+
+    input.focus();
+
+};
+
+
+// ======================================================
+// Welcome Animation
+// ======================================================
+
+setTimeout(() => {
+
+    scrollToBottom();
+
+},300);
+
+
+// ======================================================
+// Console Banner
+// ======================================================
+
+console.log(`
+
+=========================================
+
+🏀 ORION NBA AI ASSISTANT
+
+Version : 2.0
+
+Frontend : Premium UI
+
+Powered by OpenAI
+
+=========================================
+
+`);
