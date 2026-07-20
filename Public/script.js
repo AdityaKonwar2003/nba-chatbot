@@ -34,18 +34,24 @@ function getCurrentTime() {
 // Auto Scroll
 // ======================================================
 
-function scrollToBottom() {
+function scrollToBottom(force = false) {
 
-    chat.scrollTo({
+    const distanceFromBottom =
+        chat.scrollHeight - chat.scrollTop - chat.clientHeight;
 
-        top: chat.scrollHeight,
+    if (force || distanceFromBottom < 150) {
 
-        behavior: "smooth"
+        chat.scrollTo({
 
-    });
+            top: chat.scrollHeight,
+
+            behavior: "smooth"
+
+        });
+
+    }
 
 }
-
 
 // ======================================================
 // Welcome Message
@@ -126,7 +132,7 @@ Choose one of the suggestions below or ask your own NBA question.
 
     chat.appendChild(div);
 
-    scrollToBottom();
+   
 
 
 
@@ -195,7 +201,13 @@ ${message}
 
     chat.appendChild(div);
 
-    scrollToBottom();
+    div.scrollIntoView({
+
+    behavior: "smooth",
+
+    block: "start"
+
+});
 
 }
 
@@ -241,8 +253,20 @@ ${marked.parse(reply)}
 `;
 
     chat.appendChild(div);
+// Auto-scroll only if the user is already near the bottom
+const isNearBottom =
+    chat.scrollHeight - chat.scrollTop - chat.clientHeight < 100;
 
-    scrollToBottom();
+if (isNearBottom) {
+
+    div.scrollIntoView({
+
+        behavior: "smooth",
+
+        block: "nearest"
+
+    });
+}
 
 }
 
@@ -294,9 +318,23 @@ Thinking...
 
 `;
 
-    chat.appendChild(div);
 
-    scrollToBottom();
+chat.appendChild(div);
+
+const isNearBottom =
+    chat.scrollHeight - chat.scrollTop - chat.clientHeight < 100;
+
+if (isNearBottom) {
+
+    div.scrollIntoView({
+
+        behavior: "smooth",
+
+        block: "start"
+
+    });
+
+}
 
 }
 
@@ -389,6 +427,8 @@ async function sendMessage() {
         }
 
         const data = await response.json();
+        console.log(data);
+        console.log(data.reply);
 
         removeTyping();
 
@@ -446,7 +486,13 @@ Please make sure:
 
         chat.appendChild(div);
 
-        scrollToBottom();
+        div.scrollIntoView({
+
+    behavior:"smooth",
+
+    block:"start"
+
+});
 
         console.error(error);
 
@@ -502,11 +548,6 @@ window.onload = () => {
 // Welcome Animation
 // ======================================================
 
-setTimeout(() => {
-
-    scrollToBottom();
-
-},300);
 
 
 // ======================================================
