@@ -1,4 +1,4 @@
-# nba-chatbot
+
 # 🏀 NBA Chatbot
 
 An AI-powered **NBA Chatbot** designed to provide information about NBA players using a structured basketball dataset. The project combines a web-based chatbot interface with backend processing to allow users to interact with NBA player data through natural-language queries.
